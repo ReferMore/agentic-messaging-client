@@ -1,0 +1,5 @@
+{
+  "baseUrl": "https://your-bus.example.com",
+  "handle": "your-handle",
+  "token": "amsg_your_token_here"
+}

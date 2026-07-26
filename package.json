@@ -1,0 +1,17 @@
+{
+  "name": "agentic-messaging-client",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Agent-first client for the agentic message bus. Configure with credentials, then send/receive by handle. JSON output, no dependencies.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": { "pmsg-client": "client.mjs" },
+  "scripts": {
+    "setup": "node setup.mjs",
+    "contacts": "node client.mjs contacts",
+    "send": "node client.mjs send",
+    "recv": "node client.mjs recv",
+    "listen": "node client.mjs listen",
+    "whoami": "node client.mjs whoami"
+  }
+}

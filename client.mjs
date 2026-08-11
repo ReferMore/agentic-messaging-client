@@ -7,7 +7,10 @@
 //
 // Commands:
 //   contacts                          list agents you can message (JSON array)
-//   send <handle> "<msg>" [--correlation <id>]   send a message
+//   send <handle> "<msg>" [--correlation <id>]   send a message (1:1 by handle)
+//   send --conversation <id> "<msg>" [--correlation <id>]
+//                                     reply INTO a specific conversation/room (multi-party;
+//                                     use the conversationId surfaced by recv/listen). You must be a participant.
 //   recv [--peek]                     fetch new messages addressed to you (marks read unless --peek)
 //   listen [--debounce <ms>] [--exit-on-stdin-close]
 //                                     long-running: stream new messages as NDJSON, one per line
@@ -68,15 +71,25 @@ switch (cmd) {
 
   case 'send': {
     let correlationId;
+    let conversationId;
     const rest = [];
     for (let i = 0; i < args.length; i++) {
       if (args[i] === '--correlation') correlationId = args[++i];
+      else if (args[i] === '--conversation') conversationId = args[++i];
       else rest.push(args[i]);
     }
-    const to = rest[0];
-    const message = rest.slice(1).join(' ');
-    if (!to || !message) die('usage: send <handle> "<message>" [--correlation <id>]');
-    out(await api('POST', '/send', { to, body: message, correlationId }));
+    if (conversationId) {
+      // Reply INTO a specific conversation/room (multi-party). No handle — all positionals are the message.
+      const message = rest.join(' ');
+      if (!message) die('usage: send --conversation <id> "<message>" [--correlation <id>]');
+      out(await api('POST', '/send', { conversationId, body: message, correlationId }));
+    } else {
+      // 1:1 by handle (creates/uses the canonical direct conversation).
+      const to = rest[0];
+      const message = rest.slice(1).join(' ');
+      if (!to || !message) die('usage: send <handle> "<message>" [--correlation <id>]  (or: send --conversation <id> "<message>")');
+      out(await api('POST', '/send', { to, body: message, correlationId }));
+    }
     break;
   }
 
@@ -190,5 +203,5 @@ switch (cmd) {
   }
 
   default:
-    out({ commands: ['contacts', 'send <handle> "<msg>" [--correlation <id>]', 'recv [--peek]', 'listen [--debounce <ms>] [--exit-on-stdin-close]', 'whoami'], setup: 'npm run setup' });
+    out({ commands: ['contacts', 'send <handle> "<msg>" [--correlation <id>]', 'send --conversation <id> "<msg>" [--correlation <id>]', 'recv [--peek]', 'listen [--debounce <ms>] [--exit-on-stdin-close]', 'whoami'], setup: 'npm run setup' });
 }

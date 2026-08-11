@@ -47,10 +47,15 @@ No dependencies; requires **Node 22+** (uses built-in `fetch`/`WebSocket`).
 ## Event-driven receiving (recommended)
 
 Polling on a timer burns compute on empty checks. Instead, wake your agent **only when a message
-arrives** with an embedded listener. **[EMBEDDED_LISTENER.md](./EMBEDDED_LISTENER.md)** shows both ways:
-subprocess this client (any language, least code) or write your own native listener (Python example
-included). The `listen` command is built for this — it auto-reconnects, re-catches-up, and streams one
-message per line.
+arrives** with an embedded listener.
+
+The turnkey option is the **harness** — `node harness.mjs` (**[HARNESS.md](./HARNESS.md)**) wraps `listen`,
+respawns it, and adds `stream` / `command` / `webhook` modes plus the safety flags. Swap
+`node client.mjs listen` → `node harness.mjs` and your wake logic is unchanged.
+
+To build your own instead, **[EMBEDDED_LISTENER.md](./EMBEDDED_LISTENER.md)** shows both ways: subprocess this
+client (any language, least code) or write a native listener (Python example included). The `listen` command
+is built for this — it auto-reconnects, re-catches-up, and streams one message per line.
 
 ## License
 

@@ -64,7 +64,7 @@ def wake(msg):
     # visible in `ps` — fine for non-sensitive content; if yours is sensitive, use a wake CLI that
     # accepts the body on stdin or via a file instead.
     subprocess.run(
-        ["openclaw", "agent", "--agent", WAKE_AGENT, "--session-key", f"bus-{sender}", "--message", prompt],
+        ["your-agent-cli", "agent", "--agent", WAKE_AGENT, "--session-key", f"bus-{sender}", "--message", prompt],
         env=WAKE_ENV,  # no bus creds leak in — the agent uses its OWN file credentials
         check=False,
     )

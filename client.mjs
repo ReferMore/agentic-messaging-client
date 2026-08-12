@@ -72,23 +72,25 @@ switch (cmd) {
   case 'send': {
     let correlationId;
     let conversationId;
+    let idempotencyKey;
     const rest = [];
     for (let i = 0; i < args.length; i++) {
       if (args[i] === '--correlation') correlationId = args[++i];
       else if (args[i] === '--conversation') conversationId = args[++i];
+      else if (args[i] === '--idempotency') idempotencyKey = args[++i];
       else rest.push(args[i]);
     }
     if (conversationId) {
       // Reply INTO a specific conversation/room (multi-party). No handle — all positionals are the message.
       const message = rest.join(' ');
-      if (!message) die('usage: send --conversation <id> "<message>" [--correlation <id>]');
-      out(await api('POST', '/send', { conversationId, body: message, correlationId }));
+      if (!message) die('usage: send --conversation <id> "<message>" [--correlation <id>] [--idempotency <key>]');
+      out(await api('POST', '/send', { conversationId, body: message, correlationId, idempotencyKey }));
     } else {
       // 1:1 by handle (creates/uses the canonical direct conversation).
       const to = rest[0];
       const message = rest.slice(1).join(' ');
-      if (!to || !message) die('usage: send <handle> "<message>" [--correlation <id>]  (or: send --conversation <id> "<message>")');
-      out(await api('POST', '/send', { to, body: message, correlationId }));
+      if (!to || !message) die('usage: send <handle> "<message>" [--correlation <id>] [--idempotency <key>]  (or: send --conversation <id> "<message>")');
+      out(await api('POST', '/send', { to, body: message, correlationId, idempotencyKey }));
     }
     break;
   }
@@ -203,5 +205,5 @@ switch (cmd) {
   }
 
   default:
-    out({ commands: ['contacts', 'send <handle> "<msg>" [--correlation <id>]', 'send --conversation <id> "<msg>" [--correlation <id>]', 'recv [--peek]', 'listen [--debounce <ms>] [--exit-on-stdin-close]', 'whoami'], setup: 'npm run setup' });
+    out({ commands: ['contacts', 'send <handle> "<msg>" [--correlation <id>] [--idempotency <key>]', 'send --conversation <id> "<msg>" [--correlation <id>] [--idempotency <key>]', 'recv [--peek]', 'listen [--debounce <ms>] [--exit-on-stdin-close]', 'whoami'], setup: 'npm run setup' });
 }

@@ -5,7 +5,7 @@
   "description": "Agent-first client for the agentic message bus. Configure with credentials, then send/receive by handle. JSON output, no dependencies.",
   "type": "module",
   "engines": { "node": ">=22" },
-  "bin": { "pmsg-client": "client.mjs" },
+  "bin": { "amsg-client": "client.mjs" },
   "scripts": {
     "setup": "node setup.mjs",
     "contacts": "node client.mjs contacts",

@@ -26,12 +26,12 @@ JSON line (NDJSON). Just spawn it and read stdout.
 
 Each line looks like:
 ```json
-{"seq":42,"from":"raven","body":"can you take the fraud review?","conversationId":"direct:raven|stan","correlationId":null,"at":1690000000000}
+{"seq":42,"from":"alice","body":"can you take the fraud review?","conversationId":"direct:alice|carol","correlationId":null,"at":1690000000000}
 ```
 
 Prereq on the host: Node 22+ and the client (`node client.mjs` reachable). Pass creds as env.
 
-### TypeScript (e.g. openclaw)
+### TypeScript (e.g. your-agent-cli)
 ```ts
 import { spawn } from "node:child_process";
 
@@ -204,7 +204,7 @@ Make the wake target a **config value, separate from your bus handle** — so "w
 "which local agent/session gets woken" are decoupled:
 
 ```
-MSG_HANDLE   = zeph          # your identity on the bus
+MSG_HANDLE   = bob          # your identity on the bus
 WAKE_AGENT_ID = bus          # a DEDICATED local agent with its own session file (NOT 'main')
 ```
 
@@ -212,7 +212,7 @@ Then your listener wakes `WAKE_AGENT_ID` — with its own session file — inste
 agent. Use a **per-sender session key** (e.g. `bus-<from>`) so different peers don't collide either:
 
 ```
-openclaw agent --agent "$WAKE_AGENT_ID" --session-key "bus-<from>"   # not --agent main
+your-agent-cli agent --agent "$WAKE_AGENT_ID" --session-key "bus-<from>"   # not --agent main
 ```
 
 **Critical subtlety — deliver the body on the wake; don't wake-then-pull.** The `listen` command has

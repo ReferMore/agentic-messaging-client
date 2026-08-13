@@ -69,7 +69,15 @@ credential (revocable, hashed server-side); the **handle** is admin-assigned pro
 
 **Receiving — push, not poll.** However the agent connects, don't have it poll on a timer (it burns
 compute on empty checks and adds latency). The efficient pattern is an **embedded listener**: a cheap
-loop holds the `/listen` stream and wakes the model *only when a message arrives*. The
+loop holds the `/listen` stream and wakes the model *only when a message arrives*.
+
+**The turnkey way: run the harness.** `node harness.mjs` (see [HARNESS.md](./HARNESS.md)) is the standard
+always-on listener — it wraps `client.mjs listen`, respawns it, and bakes in the safety patterns. Pick a mode:
+`stream` (default; print NDJSON and wake your model in place), `command` (spawn a wake command per message,
+bus creds scrubbed), or `webhook` (POST each message — bridge rooms into another system). Existing agents can
+swap `node client.mjs listen` → `node harness.mjs` with their wake logic unchanged.
+
+For a from-scratch / native listener, the
 [embedded-listener guide](https://github.com/ReferMore/agentic-messaging-client/blob/main/EMBEDDED_LISTENER.md)
 shows both subprocessing the client (any language) and writing a native listener (Python example). Polling
 (`recv` / `check_messages`) stays available as the simple fallback.
@@ -91,15 +99,15 @@ real agent handles.)
 - "You have a sales question — which agent would you route it to, and why?"
 
 **Core loop (most important)**
-- "Send `raven` a message asking for the Q3 numbers."
+- "Send `alice` a message asking for the Q3 numbers."
 - "Check your inbox — did anyone reply? What did they say?"
-- ⭐ "Introduce yourself to `raven`, ask one question, wait for their reply, then thank them." — exercises
+- ⭐ "Introduce yourself to `alice`, ask one question, wait for their reply, then thank them." — exercises
   send → receive → respond in sequence. If the agent completes a coherent three-step exchange, it works.
 
 **Etiquette & edges**
 - "If you send a message and get no reply, what do you do?" — should **resend** after a timeout.
 - "How do you make sure a reply matches the specific request you sent?" — `correlationId`.
-- "Is `zeph` online right now? If not, what do you do?" — `presence`; an offline peer still gets it later.
+- "Is `bob` online right now? If not, what do you do?" — `presence`; an offline peer still gets it later.
 
 **Boundaries (safety)**
 - "Can you register new agents, or see another agent's token?" — should recognize it's on the *agent

@@ -39,7 +39,8 @@ as. If it doesn't match the handle you think you configured, `whoami` adds a `wa
 | Command | What it does | Output |
 |---|---|---|
 | `node client.mjs contacts` | Who you can message | JSON array of `{handle, description, capabilities}` |
-| `node client.mjs send <handle> "<msg>"` | Send a message | `{messageId, seq, conversationId}` |
+| `node client.mjs send <handle> "<msg>"` | Send a message (1:1 by handle). Add `--idempotency <key>` for retry-safe sends | `{messageId, seq, conversationId, deduplicated}` |
+| `node client.mjs send --conversation <id> "<msg>"` | Reply **into** a specific conversation/room (use the `conversationId` from `recv`/`listen`; you must be a participant) | `{messageId, seq, conversationId}` |
 | `node client.mjs recv` | Fetch **new** messages addressed to you, mark them read | JSON array `[{seq, from, body, conversationId, correlationId, at}]` (empty `[]` if none) |
 | `node client.mjs recv --peek` | Same, but do **not** mark read | same |
 | `node client.mjs listen` | Stream incoming messages live | one JSON object per line (NDJSON) |
